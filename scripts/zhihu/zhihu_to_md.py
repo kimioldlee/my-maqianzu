@@ -12,7 +12,20 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-DATA_ROOT = Path(os.environ.get("ZHIHU_DATA_ROOT", ROOT)).resolve()
+DEFAULT_DATA_ROOT = ROOT.parent.parent / "work" / "ZhihuOfficial-Answers"
+
+
+def resolve_data_root() -> Path:
+    """优先用环境变量；否则自动定位仓库内的 work/ZhihuOfficial-Answers。"""
+    env = os.environ.get("ZHIHU_DATA_ROOT")
+    if env:
+        return Path(env).expanduser().resolve()
+    if DEFAULT_DATA_ROOT.exists():
+        return DEFAULT_DATA_ROOT.resolve()
+    return ROOT
+
+
+DATA_ROOT = resolve_data_root()
 SRC = DATA_ROOT / "zhihu-answers-raw.jsonl"
 OUT_DIR = DATA_ROOT / "answers"
 INDEX = DATA_ROOT / "INDEX.md"
@@ -137,6 +150,12 @@ def safe(name: str, limit: int = 40) -> str:
 
 
 def main() -> None:
+    if not SRC.exists():
+        raise SystemExit(
+            f"找不到原始语料：{SRC}\n"
+            "请先运行 zhihu_fetch_all.py，或设置环境变量 ZHIHU_DATA_ROOT 指向语料目录。"
+        )
+    print(f"语料目录：{DATA_ROOT}", flush=True)
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
     OUT_DIR.mkdir(parents=True)
