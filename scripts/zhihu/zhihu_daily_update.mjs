@@ -149,9 +149,16 @@ function mergeRecords(oldRecords, newRecords) {
       "url",
     ]) {
       const value = record[field];
-      if (value !== undefined && value !== null && value !== "") {
-        next[field] = value;
+      if (value === undefined || value === null || value === "") continue;
+      // 匿名接口对部分老回答会返回 0，不能用 0 覆盖已有的正数计数。
+      if (
+        (field === "voteup_count" || field === "comment_count") &&
+        Number(value) === 0 &&
+        Number(previous[field]) > 0
+      ) {
+        continue;
       }
+      next[field] = value;
     }
     if (record.question_excerpt) {
       next.question_excerpt = record.question_excerpt;
