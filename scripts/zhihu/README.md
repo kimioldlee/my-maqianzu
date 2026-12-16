@@ -1,14 +1,24 @@
 # 知乎语料刷新脚本
 
-这些脚本只用于刷新 `马前卒official` 账号的公开回答。它们需要用户本人用浏览器登录知乎；不会、也不应提交 `zhihu-session/`、`zhihu_state.json`、Cookie 或浏览器 profile。
+这些脚本用于刷新 `马前卒official` 账号的公开回答。日常自动更新走 GitHub Actions 中的匿名游客 APP 接口方案，不需要登录；旧的浏览器登录版脚本仍保留供手动使用。不会、也不应提交 `zhihu-session/`、`zhihu_state.json`、Cookie 或浏览器 profile。
 
-## 依赖
+## 每日自动更新（推荐）
+
+`.github/workflows/daily-zhihu-sync.yml` 每天北京时间 04:17 自动运行，也可在 GitHub Actions 页面手动触发。本地执行：
+
+```bash
+node scripts/zhihu/zhihu_daily_update.mjs
+```
+
+脚本会先通过 `zhihu_guest_client.cjs` 获取匿名游客凭证，按 offset 扫描成员回答接口，与现有 `zhihu-answers-raw.jsonl` 合并（保留旧 `question_excerpt` 和接口不再返回的旧记录），在同级 `.zhihu-daily-*` 暂存目录中重建 `answers/`、`INDEX.md`、检索索引和 `zhihu-coverage-report.txt`，校验数量后原子替换正式语料，并刷新研究文档中的覆盖统计区块。可通过环境变量 `ZHIHU_MAX_OFFSET`、`ZHIHU_FETCH_DELAY_MS` 等调整抓取范围与频率。
+
+只依赖 Node.js 内置模块和 Python 3 标准库。`laes_utils.cjs` 提供 LAES 请求签名，`zhihu_guest_client.cjs` 负责游客登录和请求封装。
+
+## 本地登录版流程（手动备用）
 
 - Python 3.10+。
 - `playwright`：`python -m pip install playwright`，然后运行 `python -m playwright install chromium`。
 - 可访问知乎的本地浏览器环境。
-
-## 刷新流程
 
 在仓库根目录执行 PowerShell：
 

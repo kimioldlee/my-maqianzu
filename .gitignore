@@ -4,3 +4,5 @@
 **/.workbuddy/
 **/__pycache__/
 outputs/
+.zhihu-daily-*/
+work/.zhihu-daily-*/

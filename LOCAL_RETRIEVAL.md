@@ -54,15 +54,17 @@ node scripts/search_bedtime_transcripts.mjs . "地方债" 1 --full --max-chars 6
 
 检索器只限制返回证据的大小，不改变 `work/BedtimeNews-Transcripts/` 中的原文。
 
-## 每周刷新
+## 自动刷新
 
 节目文字稿由 GitHub Actions 每周日自动从公开的 `BedtimeNews-Transcripts` 仓库拉取，只更新 `ShuiQianXiaoXi` 频道，然后重建 `bedtime-transcript-index.json` 和 `references/research/17-full-corpus-digest.md`。索引数量异常或同步失败时不会提交。也可以在 GitHub Actions 页面手动运行 `Weekly transcript sync`。
 
-知乎回答不能安全地放进 GitHub Actions 抓取，因为它依赖本机登录态、可能触发验证码和设备验证。Windows 上可在已登录知乎的当前用户会话中注册每周任务：
+知乎回答由 GitHub Actions 每天北京时间 04:17 自动更新：`.github/workflows/daily-zhihu-sync.yml` 运行 `node scripts/zhihu/zhihu_daily_update.mjs`，使用匿名游客 APP 接口扫描 `马前卒official` 的全部回答，与现有语料合并后重建 `work/ZhihuOfficial-Answers/` 下的 Markdown 文稿、索引和覆盖报告，并刷新 `references/research/18-zhihu-official-corpus.md` 的覆盖统计。脚本在同级暂存目录构建并校验数量，失败时不会改动正式语料；无需登录态，可在 GitHub Actions 页面手动运行 `Daily Zhihu corpus sync`。
+
+旧的本地登录版每周任务仍保留，供需要时在 Windows 上手动作业：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\register_weekly_sync.ps1 -ProjectRoot (Get-Location)
 schtasks /Run /TN "MyMaqianzu-WeeklyZhihuSync"
 ```
 
-该任务在临时目录中抓取新增及更新数据，重建 Markdown 和索引，校验数量后才替换正式语料、提交并推送。Cookie、浏览器 profile 和登录状态不会进入 Git。知乎登录态失效时任务会失败并保留原语料，需要重新登录后手动运行一次。
+Cookie、浏览器 profile 和登录状态不会进入 Git。
