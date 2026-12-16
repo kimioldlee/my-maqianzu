@@ -1,0 +1,70 @@
+name: Daily Zhihu corpus sync
+
+on:
+  schedule:
+    # 每日 UTC 20:17，即北京时间 04:17，避开整点。
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-zhihu-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Refresh Zhihu official answer corpus
+        env:
+          ZHIHU_MIN_RECORDS: "2000"
+        run: node scripts/zhihu/zhihu_daily_update.mjs
+
+      - name: Verify rebuilt corpus
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const root = "work/ZhihuOfficial-Answers";
+          const index = JSON.parse(fs.readFileSync(path.join(root, "zhihu-official-answer-index.json"), "utf8"));
+          const expected = index.coverage.indexedAnswers;
+          const actual = fs.readdirSync(path.join(root, "answers")).filter((f) => f.endsWith(".md")).length;
+          const rawLines = fs.readFileSync(path.join(root, "zhihu-answers-raw.jsonl"), "utf8").trim().split("\n").length;
+          if (expected !== actual || expected !== rawLines) {
+            console.error(`count mismatch: index=${expected} answers=${actual} raw=${rawLines}`);
+            process.exit(1);
+          }
+          if (expected < 2000) {
+            console.error(`too few answers: ${expected}`);
+            process.exit(1);
+          }
+          console.log(`verified ${expected} answers, latest ${index.coverage.dateRange.latest}`);
+          '
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add work/ZhihuOfficial-Answers/ references/research/18-zhihu-official-corpus.md
+          if git diff --cached --quiet; then
+            echo "No Zhihu corpus changes."
+            exit 0
+          fi
+          git commit -m "Daily Zhihu corpus refresh"
+          git push
