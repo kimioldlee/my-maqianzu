@@ -129,7 +129,7 @@ node scripts/search_bedtime_transcripts.mjs . "事件词,机制词" 3 --context-
 
 ### 自动刷新
 
-节目稿同步已配置为 `.github/workflows/weekly-transcript-sync.yml`：每周日自动从公开的 `BedtimeNews-Transcripts` 源仓库拉取 `ShuiQianXiaoXi`，重建索引和离线摘要，检查文稿数量后自动提交到本私有仓库。GitHub Actions 页面也可手动运行。
+节目稿同步已配置为 `.github/workflows/daily-transcript-sync.yml`：每天北京时间 04:43 自动从公开的 `BedtimeNews-Transcripts` 源仓库拉取 `ShuiQianXiaoXi`；检测到文稿有更新时才重建索引和离线摘要，检查文稿数量无异常后自动提交到本私有仓库，没有更新则跳过提交。GitHub Actions 页面也可手动运行。
 
 知乎回答已配置为 `.github/workflows/daily-zhihu-sync.yml`：每天北京时间 04:17 自动运行 `scripts/zhihu/zhihu_daily_update.mjs`，通过匿名游客 APP 接口扫描 `马前卒official` 的全部回答，与现有语料合并后重建 Markdown 文稿、检索索引和覆盖统计，校验文件数后自动提交推送。无需登录，不需要 Cookie 或本地浏览器；抓取失败或数量异常时不会提交半成品。GitHub Actions 页面也可手动运行。
 

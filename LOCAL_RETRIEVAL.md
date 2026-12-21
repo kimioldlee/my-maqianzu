@@ -56,7 +56,7 @@ node scripts/search_bedtime_transcripts.mjs . "地方债" 1 --full --max-chars 6
 
 ## 自动刷新
 
-节目文字稿由 GitHub Actions 每周日自动从公开的 `BedtimeNews-Transcripts` 仓库拉取，只更新 `ShuiQianXiaoXi` 频道，然后重建 `bedtime-transcript-index.json` 和 `references/research/17-full-corpus-digest.md`。索引数量异常或同步失败时不会提交。也可以在 GitHub Actions 页面手动运行 `Weekly transcript sync`。
+节目文字稿由 GitHub Actions 每天北京时间 04:43 自动从公开的 `BedtimeNews-Transcripts` 仓库拉取，只更新 `ShuiQianXiaoXi` 频道；检测到文稿有变动时再重建 `bedtime-transcript-index.json` 和 `references/research/17-full-corpus-digest.md`。无变动跳过重建，索引数量异常或同步失败时不会提交。也可以在 GitHub Actions 页面手动运行 `Daily transcript sync`。
 
 知乎回答由 GitHub Actions 每天北京时间 04:17 自动更新：`.github/workflows/daily-zhihu-sync.yml` 运行 `node scripts/zhihu/zhihu_daily_update.mjs`，使用匿名游客 APP 接口扫描 `马前卒official` 的全部回答，与现有语料合并后重建 `work/ZhihuOfficial-Answers/` 下的 Markdown 文稿、索引和覆盖报告，并刷新 `references/research/18-zhihu-official-corpus.md` 的覆盖统计。脚本在同级暂存目录构建并校验数量，失败时不会改动正式语料；无需登录态，可在 GitHub Actions 页面手动运行 `Daily Zhihu corpus sync`。
 
