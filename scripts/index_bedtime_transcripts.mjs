@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { classifyTranscript, scoreTranscript } from "./transcript_topics.mjs";
 
 const repoRoot = process.argv[2];
 const outputPath = process.argv[3];
@@ -15,25 +16,6 @@ const transcriptRoot = path.join(repoRoot, "contents", "ShuiQianXiaoXi");
 const catalogUrl = "https://bedtime.blog/transcripts?channel=ShuiQianXiaoXi";
 const legacySourceUrl = "https://bedtimenewsstudio.github.io/BedtimeNews-Transcripts/contents/ShuiQianXiaoXi/";
 const episodeName = /^\d{4}(?:\.\d+)?\.md$/;
-const topicLexicon = {
-  fiscal: ["财政", "税收", "转移支付", "地方债", "城投", "预算", "债务"],
-  housing: ["房价", "房地产", "土地财政", "房产税", "公积金", "烂尾楼", "保交楼"],
-  industry: ["制造业", "产业链", "工业化", "产能", "工厂", "供应链"],
-  infrastructure: ["基建", "高铁", "地铁", "铁路", "公路", "水利", "维护费"],
-  labor: ["劳动", "工会", "罢工", "工资", "就业", "失业", "外卖", "加班"],
-  population: ["生育", "人口", "养老", "社会化抚养", "幼儿园", "孩子"],
-  education: ["教育", "高考", "学校", "大学", "补习", "学生", "教师"],
-  health: ["医疗", "医保", "医院", "药品", "集采", "医生", "疾病"],
-  technology: ["科技", "芯片", "人工智能", "AI", "算法", "航天", "互联网"],
-  platform: ["平台", "流量", "支付", "社交媒体", "互联网企业", "垄断"],
-  agriculture: ["农业", "农村", "粮食", "种子", "农民", "肥料", "养殖"],
-  energy: ["能源", "电力", "天然气", "煤炭", "光伏", "核电", "石油"],
-  governance: ["政府", "官员", "治理", "监管", "执法", "考核", "地方政府"],
-  law: ["法律", "法院", "司法", "诉讼", "判决", "刑法", "立法"],
-  media: ["媒体", "新闻", "舆论", "传播", "记者", "平台内容", "评论区"],
-  culture: ["文化", "电影", "小说", "历史", "传统", "科幻", "游戏"],
-  international: ["美国", "欧洲", "俄罗斯", "日本", "韩国", "国际", "外国"],
-};
 
 function walk(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -66,12 +48,6 @@ function contentAfterHeading(body) {
   if (bodyStart === -1) return withoutTitle;
   const afterMarker = withoutTitle.slice(bodyStart + marker.length);
   return afterMarker.startsWith("\n") ? afterMarker.slice(1) : afterMarker;
-}
-
-function topicHits(text) {
-  return Object.entries(topicLexicon)
-    .filter(([, terms]) => terms.some((term) => text.includes(term)))
-    .map(([topic]) => topic);
 }
 
 function isEpisodeFile(filePath) {
@@ -112,6 +88,9 @@ function parseArticle(filePath, kind = "episode") {
     priorEpisode: countMatches(body, /(?:上一期|前面.*期|第\d{1,4}(?:\.5)?期节目)/g),
   };
 
+  const topicScores = scoreTranscript({ title, sections: headings, body });
+  const topics = classifyTranscript({ title, sections: headings, body }).map((topic) => topic.code);
+
   return {
     episode: kind === "episode" ? path.basename(filePath, ".md") : "",
     supplement: kind === "supplement" ? path.basename(filePath, ".md") : "",
@@ -131,7 +110,8 @@ function parseArticle(filePath, kind = "episode") {
       verified: /^### 已核对/m.test(appendix),
       pending: /^### 待核对/m.test(appendix),
     },
-    topics: topicHits(body),
+    topics,
+    topicScores,
     expressionMarkers,
   };
 }
