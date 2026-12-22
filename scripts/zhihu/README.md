@@ -32,6 +32,18 @@ node scripts/index_zhihu_official_answers.mjs work/ZhihuOfficial-Answers work/Zh
 
 抓取器按照回答 ID 去重，可从已有 `zhihu-answers-raw.jsonl` 继续；转写器会用该原始文件删除并重建 `answers/`，再重建 `INDEX.md`。刷新前先备份现有语料，且只在你有权访问并保存这些资料、并确认适用平台规则的情况下执行。
 
+## 分类索引与引用辅助
+
+索引 JSON 的 `schemaVersion` 为 2，每篇回答额外包含 `topics` / `topicLabels` / `topicScores`（32 类内容主题）、`questionType` / `questionTypeLabel`（11 类提问方向）、`referenceModes`（`viewpoint` 观点引用、`quote` 原话摘抄）和最多 3 条带正文行号的 `quoteCandidates`。每日更新会调用 `scripts/index_zhihu_official_answers.mjs` 自动重建这些字段。
+
+检索时可直接筛选：
+
+```powershell
+node scripts/search_zhihu_official_answers.mjs work/ZhihuOfficial-Answers "养老" 3 --topic fiscal --question-type evaluation --mode viewpoint --max-chars 4000
+```
+
+`quoteCandidates` 只是候选短句，进入答案前必须回读原文并按账号归属标签说明来源。
+
 ## 发布前检查
 
 ```powershell

@@ -137,6 +137,8 @@ node scripts/search_bedtime_transcripts.mjs . "事件词" 3 --context-lines 6 --
 
 每轮记录关键词、扫描文件数、命中数、返回字符数、候选路径和实际回读路径。索引和离线摘要不能替代原文，也不能整体复制到上下文。低 Token 与证据范围冲突时，减少候选和片段，不跳过必要来源回读。
 
+知乎补充语料可按索引中的分类字段定向筛选：检索结果含 `topics`/`topicLabels`（内容主题）、`questionType`/`questionTypeLabel`（提问方向）、`referenceModes`（`viewpoint` 观点引用、`quote` 原话摘抄）和 `quoteCandidates`（最多 3 条带正文行号的候选短句）；可用 `--topic`、`--question-type`、`--mode viewpoint|quote` 筛选。`quoteCandidates` 只是候选，引用前仍须回读原文并按账号归属标注来源。
+
 #### 零命中时的补充检索（不得跳过）
 
 多词组合（AND）查询的一次零结果只表示“该组合未命中”，不是“无相关内容”。`direct_hit_count=0` 时按以下顺序继续，仍使用现成索引和检索器、不重建索引、不加载全库：

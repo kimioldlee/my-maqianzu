@@ -62,6 +62,26 @@ node scripts/search_zhihu_official_answers.mjs work/ZhihuOfficial-Answers "生�
 
 逗号分隔词采用“同时命中”。先用宽词找到候选，再以机制词收窄；例如讨论平台治理时，可分别查询“平台、流量”“平台、监管”“内容、未成年人”。
 
+## 分类索引与引用辅助
+
+`scripts/index_zhihu_official_answers.mjs` 会为每篇回答生成四组辅助信息，`schemaVersion` 为 2：
+
+- `topics` / `topicLabels`：内容主题，共 32 类，包含共用主题以及 `life`（生活日常）和 `other`（其他话题）；评分只使用标题和正文，阈值默认 `4`，相对主主题阈值 `0.55`，未达阈值归入 `other`。
+- `topicScores`：按分数排序的前 5 个候选主题，供审计和召回排序使用。
+- `questionType` / `questionTypeLabel`：提问方向，共 11 类（假设推演、创作续写、评价看法、原因机制、影响研判、办法建议、对比选择、经历体验、事实核查、盘点列举、其他提问），按优先级首个匹配确定。
+- `referenceModes`：适合“观点引用”（`viewpoint`）还是“原话摘抄”（`quote`）。正文去空白长度达到 240 字，或达到 80 字且含论证标志词或属于观点型提问时标为 `viewpoint`；存在原话候选时标为 `quote`。
+- `quoteCandidates`：每篇最多 3 条短句候选（4 至 90 字，过滤问句、URL、元信息和重复句），并附带正文行号。
+
+`quoteCandidates` 只是可引用的候选，不等于最终引文。写入答案前必须回读原文，确认句子完整、上下文未被扭曲，并按账号归属边界标注来源；同一回答的多个候选需自行核对是否重复或过于零碎。
+
+检索时可通过以下参数筛选，逗号分隔的主题码/问法码按“任一命中”处理：
+
+```powershell
+node scripts/search_zhihu_official_answers.mjs work/ZhihuOfficial-Answers "养老" 3 --topic fiscal,population --question-type evaluation --mode viewpoint --max-chars 4000
+```
+
+`--topic`、`--question-type` 可传多个代码；`--mode viewpoint|quote` 按参考模式过滤。首轮仍遵守低上下文预算，避免把 `quoteCandidates` 当作已经回读的原文。
+
 ## 引用标签
 
 - `节目明确观点`：来自《睡前消息》直接相关文字稿。

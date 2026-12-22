@@ -227,14 +227,14 @@ function scoreTermInText(text, term, weights) {
   return { score, titleHits, headingHits, bodyHits };
 }
 
-function scoreAllTopics(transcript) {
+function scoreAllTopics(transcript, definitions = TOPIC_DEFINITIONS) {
   const text = {
     title: transcript.title ?? "",
     headings: (transcript.sections ?? []).join("\n"),
     body: transcript.body ?? "",
   };
 
-  return TOPIC_DEFINITIONS.map((topic) => {
+  return definitions.map((topic) => {
     let score = 0;
     let titleHits = 0;
     let headingHits = 0;
@@ -282,14 +282,14 @@ function scoreAllTopics(transcript) {
  * Classify one transcript.
  *
  * @param {{title?: string, sections?: string[], body?: string}} transcript
- * @param {{limit?: number, threshold?: number, relativeThreshold?: number}} options
+ * @param {{limit?: number, threshold?: number, relativeThreshold?: number, definitions?: Array<{code: string, label: string, strong: string[], normal: string[]}>}} options
  * @returns {{code: string, label: string, score: number}[]} primary topics
  */
 export function classifyTranscript(transcript, options = {}) {
   const limit = options.limit ?? 3;
   const threshold = options.threshold ?? 4;
   const relativeThreshold = options.relativeThreshold ?? 0.55;
-  const scores = scoreAllTopics(transcript);
+  const scores = scoreAllTopics(transcript, options.definitions ?? TOPIC_DEFINITIONS);
   if (!scores.length) return [];
 
   const eligible = scores.filter((topic) => topic.eligible);
@@ -306,8 +306,8 @@ export function classifyTranscript(transcript, options = {}) {
 /**
  * Return detailed scores for audit/debugging.
  */
-export function scoreTranscript(transcript) {
-  return scoreAllTopics(transcript).map(({ code, label, score }) => ({ code, label, score }));
+export function scoreTranscript(transcript, options = {}) {
+  return scoreAllTopics(transcript, options.definitions ?? TOPIC_DEFINITIONS).map(({ code, label, score }) => ({ code, label, score }));
 }
 
 export function labelForTopic(code) {

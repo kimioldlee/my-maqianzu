@@ -38,6 +38,9 @@ node scripts/search_zhihu_official_answers.mjs .\work\ZhihuOfficial-Answers "关
 - `--max-chars N`：所有结果的字符上限，低上下文首轮推荐 4000。
 - `--max-chars N`（单篇定点回读）：确有证据缺口时可对已选定单篇提高上限。
 - `--max-files N`：候选文件上限。
+- `--topic code[,code...]`：知乎语料按内容主题筛选（如 `fiscal,population`），任一主题命中即返回。
+- `--question-type code[,code...]`：知乎语料按提问方向筛选（如 `evaluation,explanation`），任一问法命中即返回。
+- `--mode viewpoint|quote`：知乎语料按参考模式筛选，`viewpoint` 为观点引用、`quote` 为原话摘抄。
 - `--no-expand`：关闭内置别名扩展，严格按输入词匹配。
 - `--json`：输出机器可读 JSON，供 Agent 或其他脚本消费。
 - `--full`：返回候选文件全文，只应对已经选定的单篇文稿使用。
