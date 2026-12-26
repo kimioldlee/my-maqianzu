@@ -29,6 +29,10 @@ node scripts/search_zhihu_official_answers.mjs .\work\ZhihuOfficial-Answers "关
 3. 只有首轮片段不足、事实订正重要、来源发生冲突，或需要核对全文结构时，才定点提高 `limit` / `max-chars`，或对已选定的单篇候选使用 `--full`；必须写明证据缺口，不得恢复默认批量读取全文。
 4. 进入最终答案的节目观点必须保留相对路径、行号、标题和简短引文。索引或摘要只能定位，不能冒充正文依据。
 
+## 公开赞同过的知乎回答
+
+用 `node scripts/zhihu_liked_answers.mjs search "事件词" 3` 在独立的点赞索引中查找候选。标题和主题标签用于定位，采用前打开回答原文，记录原作者、回答链接和公开赞同时间，归因标记使用「官方账号赞同的第三方回答」。[点赞资料说明](references/research/19-zhihu-liked-answers.md)包含新增记录的导入方式。
+
 ## 参数
 
 参数是任务侧显式传入的覆盖值；脚本未显式传参时的底层默认值以脚本帮助信息为准，本节不修改脚本默认值。

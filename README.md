@@ -80,6 +80,7 @@
 | `16-coverage-matrix.md` | 合理终点定义、主题覆盖矩阵与检索回归场景 |
 | `17-full-corpus-digest.md` | 文稿的离线召回摘要 |
 | `18-zhihu-official-corpus.md` | 官方账号回答的语料范围、检索和归因边界 |
+| `19-zhihu-liked-answers.md` | 官方账号公开赞同过的第三方回答、查找方式与引用边界 |
 
 > 实际语料覆盖范围以 `bedtime-transcript-index.json` 和 `references/research/17-full-corpus-digest.md` 为准；所有现实数据仍需在使用时核验。
 
@@ -114,6 +115,16 @@ node scripts/search_bedtime_transcripts.mjs . "事件词,机制词" 3 --context-
 ```
 
 它也接受 `work\BedtimeNews-Transcripts` 或 `contents\ShuiQianXiaoXi` 作为路径。先看片段和行号，再按需要回读单篇原文；只有明确使用 `--full` 时才返回候选全文。完整规则见 [`LOCAL_RETRIEVAL.md`](LOCAL_RETRIEVAL.md)，首轮预算与轮次上限见 [`SKILL.md`](SKILL.md) 的「低上下文执行规范」。
+
+### 公开赞同过的知乎回答
+
+[点赞索引](work/ZhihuLiked-Answers/records.jsonl)保存原作者、回答链接、官方账号的公开赞同时间和标题主题。写稿时先看节目和官方账号发布的回答，再查相关的点赞资料，回读第三方原文并把观点归给原作者。
+
+```sh
+node scripts/zhihu_liked_answers.mjs search "俄乌战争,第1148期" 3
+```
+
+更新流程见[点赞资料说明](references/research/19-zhihu-liked-answers.md)。Mac 可运行 `python3 scripts/sync_corpus_from_github.py` 校验并同步已提交的语料文件。
 
 ### 低上下文执行（v1）
 

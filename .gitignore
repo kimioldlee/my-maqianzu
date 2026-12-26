@@ -6,3 +6,6 @@
 outputs/
 .zhihu-daily-*/
 work/.zhihu-daily-*/
+.corpus-sync/
+work/ZhihuLiked-Answers/records.jsonl.import-lock
+work/ZhihuLiked-Answers/records.jsonl.*.tmp
